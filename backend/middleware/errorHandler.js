@@ -24,7 +24,7 @@ const errorHandler = (err, req, res, next) => {
       message = 'ข้อมูลนี้มีอยู่ในระบบแล้ว';
     }
   }
-
+  console.error('SERVER ERROR:', err);
   res.status(statusCode).json({
     status: 'error',
     message: message,
