@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: ecommerce-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 0891708650w
+      MYSQL_DATABASE: projecttest1
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    container_name: ecommerce-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      FRONTEND_URL: http://localhost:8080
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: 0891708650w
+      DB_NAME: projecttest1
+      DB_SSL: "false"
+      JWT_SECRET: 0891708650wW
+      REFRESH_TOKEN_SECRET: 0891708650wWW
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: ecommerce-frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:

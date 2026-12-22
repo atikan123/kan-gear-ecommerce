@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GearHub ร้านอุปกรณ์คอม</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="#/product"><img src="/images/logo.png" alt="GearHub"></a>
+    <form id="searchForm" role="search">
+      <input id="search" placeholder="ค้นหาคีย์บอร์ด เมาส์ การ์ดจอ" aria-label="ค้นหาสินค้า">
+      <button>ค้นหา</button>
+    </form>
+    <nav id="nav"></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>
+  <div class="foot">
+    <div>
+      <h3>KanGear</h3>
+      <p>ร้านอุปกรณ์คอมพิวเตอร์และเกมมิ่งเกียร์</p>
+    </div>
+    <div>
+      <h3>เลือกซื้อ</h3>
+      <a href="#/product">สินค้าทั้งหมด</a>
+      <a href="#/coupons">คูปองส่วนลด</a>
+      <a href="#/cart">ตะกร้าสินค้า</a>
+    </div>
+    <div>
+      <h3>คำสั่งซื้อ</h3>
+      <a href="#/orders/pending">ที่ต้องชำระ</a>
+      <a href="#/orders/completed">ชำระแล้ว</a>
+      <a href="#/orders/cancelled">ยกเลิกแล้ว</a>
+    </div>
+    <div>
+      <h3>บัญชี</h3>
+      <a href="#/account">โปรไฟล์ของฉัน</a>
+      <a href="#/login">เข้าสู่ระบบ</a>
+      <a href="#/register">สมัครสมาชิก</a>
+    </div>
+  </div>
+  <p class="copy">© 2026 KanGear เว็บตัวอย่างเพื่อการฝึกฝน</p>
+</footer>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status"></div>
+<script src="/app.js"></script>
+</body>
+</html>
