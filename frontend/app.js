@@ -17,10 +17,16 @@ const me = () => { // อ่าน payload ของ JWT ไว้แสดง�
 };
 const logoutLocal = () => { localStorage.removeItem('access'); localStorage.removeItem('refresh'); };
 
+// ---------- 1. แทนที่ฟังก์ชัน api เดิม (บรรทัดที่ 21-38) ----------
 async function api(path, method = 'GET', body, retry = true) {
-  const headers = { 'Content-Type': 'application/json' };
+  const isForm = body instanceof FormData;
+  const headers = isForm ? {} : { 'Content-Type': 'application/json' };
   if (token()) headers.Authorization = 'Bearer ' + token();
-  const res = await fetch(API + path, { method, headers, body: body && JSON.stringify(body) });
+  const res = await fetch(API + path, {
+    method,
+    headers,
+    body: body && (isForm ? body : JSON.stringify(body))
+  });
   if ([401, 403].includes(res.status) && retry && token() && !path.startsWith('/auth')) {
     const r = await fetch(API + '/auth/refreshtoken', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -37,6 +43,7 @@ async function api(path, method = 'GET', body, retry = true) {
   if (!res.ok) throw new Error(data.message || 'ทำรายการไม่สำเร็จ');
   return data;
 }
+
 
 // ---------- ตัวช่วยหน้าจอ ----------
 let timer;
@@ -267,13 +274,18 @@ async function coupons(current) {
   };
 }
 
-// ---------- บัญชีและที่อยู่ ----------
+// ---------- 2. แทนที่ฟังก์ชัน account เดิม (บรรทัดที่ 220-261) ----------
 async function account(current) {
   const [user, addresses] = await Promise.all([api('/user/me'), api('/address')]);
   if (current !== view) return;
+  const avatarHtml = user.avatar_url
+    ? `<img src="${esc(user.avatar_url)}" alt="${esc(user.username)}">`
+    : esc(user.username.charAt(0).toUpperCase());
+
   app.innerHTML = `<div class="profile">
-    <div class="box profile-head"><div class="avatar">${esc(user.username.charAt(0).toUpperCase())}</div>
-      <div><h1>${esc(user.username)}</h1><span>${esc(user.email)}</span></div></div>
+    <div class="box profile-head"><div class="avatar">${avatarHtml}</div>
+      <div class="grow"><h1>${esc(user.username)}</h1><span>${esc(user.email)}</span></div>
+      ${btn('avatar', 'เปลี่ยนรูปโปรไฟล์', '', true)}</div>
     <div class="box"><h2>ข้อมูลบัญชี</h2>
       ${[['username', 'ชื่อผู้ใช้', user.username], ['email', 'อีเมล', user.email], ['password', 'รหัสผ่าน', '••••••••']].map(([act, label, value]) =>
         `<div class="setting"><span class="label">${label}</span><span class="value">${esc(value)}</span>${btn(act, 'เปลี่ยน', '', true)}</div>`).join('')}</div>
@@ -283,6 +295,42 @@ async function account(current) {
     <div class="section-head"><span></span>${btn('destroy', 'ลบบัญชี', '', true)}</div></div>`;
   const saved = msg => { toast(msg); route(); };
   actions = {
+    avatar: () => {
+      let cropper = null;
+      dialog.innerHTML = `<form><h2>เปลี่ยนรูปโปรไฟล์</h2>
+        <label>เลือกรูปภาพ (ไม่เกิน 5MB)<input id="avatar-input" type="file" accept="image/*" required></label>
+        <div style="max-height:300px;margin:12px 0;overflow:hidden;display:none" id="crop-box">
+          <img id="crop-preview" style="max-width:100%;display:block">
+        </div>
+        <button>อัปโหลดรูป</button> <button type="button" class="alt">ปิด</button></form>`;
+      $('.alt', dialog).onclick = () => { if (cropper) cropper.destroy(); dialog.close(); };
+      $('#avatar-input', dialog).onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = $('#crop-preview', dialog);
+        $('#crop-box', dialog).style.display = 'block';
+        img.src = URL.createObjectURL(file);
+        if (cropper) cropper.destroy();
+        cropper = new Cropper(img, { aspectRatio: 1, viewMode: 1 });
+      };
+      $('form', dialog).onsubmit = e => {
+        e.preventDefault();
+        if (!cropper) return;
+        const button = e.submitter; button.disabled = true;
+        cropper.getCroppedCanvas({ width: 400, height: 400 }).toBlob(blob => {
+          const fd = new FormData();
+          fd.append('avatar', blob, 'avatar.jpg');
+          run(async () => {
+            await api('/user/me/avatar', 'PATCH', fd);
+            cropper.destroy();
+            dialog.close();
+            saved('อัปเดตรูปโปรไฟล์แล้ว');
+          }).finally(() => button.disabled = false);
+        }, 'image/jpeg', 0.9);
+      };
+      dialog.showModal();
+    },
+
     username: () => modal('เปลี่ยนชื่อผู้ใช้', [['username', 'ชื่อผู้ใช้ใหม่', 'text', user.username]], 'บันทึก', async v => {
       await api('/user/me', 'PATCH', v); saved('เปลี่ยนชื่อแล้ว เข้าสู่ระบบใหม่เพื่ออัปเดตชื่อบนเมนู');
     }),
@@ -303,6 +351,7 @@ async function account(current) {
     })
   };
 }
+
 
 // ---------- เข้าสู่ระบบ ----------
 function auth(isRegister) {
