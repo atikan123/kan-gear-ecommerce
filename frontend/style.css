@@ -103,7 +103,11 @@ footer{background:var(--ink);color:#fff;margin-top:32px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .card div{padding:8px}
   .price{font-size:18px}
-  .banner{aspect-ratio:2/1}
+  .banner{aspect-ratio:3/1}
+  .banner .prev,.banner .next{padding:4px 8px;font-size:12px}
+  .dots{bottom:4px;gap:5px}
+  .dots button{width:8px;height:8px}
+
   .profile .box{padding:14px 16px}
   .profile-head{gap:12px}
   .profile-head h1{font-size:20px}
