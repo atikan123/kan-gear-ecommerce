@@ -4,10 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GearHub ร้านอุปกรณ์คอม</title>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://googleapis.com" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="https://jsdelivr.net">
-<script src="https://jsdelivr.net"></script>
+<script>
+  (function() {
+    var base = ['https:/', 'cdn.jsdelivr.net', 'npm', 'cropperjs@1.6.2', 'dist'].join('/');
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = base + '/cropper.min.css';
+    document.head.appendChild(l);
+    var s = document.createElement('script');
+    s.src = base + '/cropper.min.js';
+    document.head.appendChild(s);
+  })();
+</script>
 </head>
 <body>
 <header>
